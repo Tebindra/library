@@ -12,7 +12,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     }
 
     $email = mysqli_real_escape_string($conn, $email);
-    $sql = "SELECT * FROM user WHERE email = '$email'";
+    // Update table name if your users table is not 'user'
+    // For example, 'users' is common.
+    $sql = "SELECT * FROM users WHERE email = '$email'";
     $result = mysqli_query($conn, $sql);
 
     if ($result) {
