@@ -1,8 +1,13 @@
 <?php
-    session_start();
-    if(isset($_GET['user_id'])){
-    session_destroy();
+session_start();
 
-    }
+// Destroy session
+session_destroy();
 
+// Clear session data
+$_SESSION = array();
+
+// Redirect to login
+header("Location: login.php");
+exit();
 ?>
