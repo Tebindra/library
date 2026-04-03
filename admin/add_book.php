@@ -13,20 +13,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $imageName = $_FILES['image']['name'];
     $tempName = $_FILES['image']['tmp_name'];
 
-    $uploadDir = "../images/";
+    $uploadDir = "../image/";
     $uploadPath = $uploadDir . $imageName;
 
-    $sql = "INSERT INTO books (title, author, isbn, image, quantity) 
-            VALUES ('$title', '$author', '$isbn', '$imageName', '$quantity')";
+    $sql = "INSERT INTO books (title, author, isbn, image, quantity) VALUES (?, ?, ?, ?, ?)";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "ssssi", $title, $author, $isbn, $imageName, $quantity);
+    $result = mysqli_stmt_execute($stmt);
 
-    $result = mysqli_query($conn, $sql);
-
-    if (!$result) {
-        die("Database Error: " . mysqli_error($conn));
+    if ($result) {
+        if ($_FILES['image']['error'] === UPLOAD_ERR_OK) {
+            if (move_uploaded_file($tempName, $uploadPath)) {
+                echo "Book added successfully!";
+            } else {
+                echo "Failed to upload image.";
+            }
+        } else {
+            echo "File upload error: " . $_FILES['image']['error'];
+        }
     } else {
-        move_uploaded_file($tempName, $uploadPath);
-        echo "Book added successfully!";
+        die("Database Error: " . mysqli_stmt_error($stmt));
     }
+    mysqli_stmt_close($stmt);
 }
 ?>
 
