@@ -10,7 +10,7 @@ if (!isset($_SESSION['users_id'])) {
 
 // Check role - only users can access this dashboard
 if ($_SESSION['role'] != 'user') {
-    header("Location: admin/dashboard.php");
+    header("Location: ../admin/dashboard.php");
     exit();
 }
 

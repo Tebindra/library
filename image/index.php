@@ -1,4 +1,8 @@
 <?php
+// Enable error reporting for development/debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 // Include database connection
 include("db.php");
 
@@ -9,6 +13,8 @@ $result = mysqli_query($conn, $sql);
 if (!$result) {
     die("Query Failed: " . mysqli_error($conn));
 }
+
+$bookCount = mysqli_num_rows($result);
 ?>
 
 <!DOCTYPE html>
@@ -82,25 +88,26 @@ if (!$result) {
 
 <section class="section">
 
-    <?php while ($row = mysqli_fetch_assoc($result)) { ?>
-        
-        <div class="card">
-            <img src="images/<?php echo $row['image']; ?>" alt="Book Image">
+    <?php if ($bookCount === 0) : ?>
+        <p>No books available right now.</p>
+    <?php else : ?>
+        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+            <div class="card">
+                <?php $image = htmlspecialchars($row['image'], ENT_QUOTES, 'UTF-8'); ?>
+                <img src="../images/<?php echo $image; ?>" alt="Book Image">
 
-            <p><strong>Title:</strong> <?php echo $row['title']; ?></p>
-            <p><strong>Author:</strong> <?php echo $row['author']; ?></p>
-            <p><strong>ISBN:</strong> <?php echo $row['isbn']; ?></p>
-            <p><strong>Quantity:</strong> <?php echo $row['quantity']; ?></p>
-            <a href="borrow.php?book_id=<?php echo $row['id']; ?>">Borrow Book</a>
-        </div>
-
-    <?php } ?>
+                <p><strong>Title:</strong> <?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></p>
+                <p><strong>Author:</strong> <?php echo htmlspecialchars($row['author'], ENT_QUOTES, 'UTF-8'); ?></p>
+                <p><strong>ISBN:</strong> <?php echo htmlspecialchars($row['isbn'], ENT_QUOTES, 'UTF-8'); ?></p>
+                <p><strong>Quantity:</strong> <?php echo htmlspecialchars($row['quantity'], ENT_QUOTES, 'UTF-8'); ?></p>
+                <a href="borrow.php?book_id=<?php echo (int)$row['id']; ?>">Borrow Book</a>
+            </div>
+        <?php } ?>
+    <?php endif; ?>
 
 </section>
 
-<footer>
-    © Web Tech Knowledge
-</footer>
+
 
 </body>
 </html>

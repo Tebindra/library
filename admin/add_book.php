@@ -10,10 +10,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $isbn = $_POST['isbn'];
     $quantity = $_POST['quantity'];
 
-    $imageName = $_FILES['image']['name'];
+    $imageName = basename($_FILES['image']['name']);
     $tempName = $_FILES['image']['tmp_name'];
 
-    $uploadDir = "../images/";
+    // Store uploaded images in a dedicated /images/ directory
+    $uploadDir = realpath(__DIR__ . '/..') . '/images/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
     $uploadPath = $uploadDir . $imageName;
 
     $sql = "INSERT INTO books (title, author, isbn, image, quantity) 
