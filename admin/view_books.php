@@ -58,7 +58,7 @@ if (!$result) {
                 <td><?php echo $row['author']; ?></td>
                 <td><?php echo $row['isbn']; ?></td>
                 <td>
-                    <img src="../images/<?php echo $row['image']; ?>" alt="Book Image">
+                    <img src="../image/<?php echo $row['image']; ?>" alt="Book Image">
                 </td>
                 <td><?php echo $row['quantity']; ?></td>
             </tr>

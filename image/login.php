@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             $row = mysqli_fetch_assoc($result);
             
             // Password verification
-            if ($row['password'] === $password) {
+            if (password_verify($password, $row['password'])) {
                 // Normalize session keys for both admin and user auth checks
                 $_SESSION['users_id'] = $row['id'];
                 $_SESSION['user_id'] = $row['id'];

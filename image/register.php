@@ -38,11 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         } else {
             // Insert new user with SQL injection prevention
             $name_escaped = mysqli_real_escape_string($conn, $name);
-            $password_escaped = mysqli_real_escape_string($conn, $password);
+            $password_hashed = password_hash($password, PASSWORD_DEFAULT);
             $role_escaped = mysqli_real_escape_string($conn, $role);
 
             $insert_query = "INSERT INTO users (name, email, password, role) 
-                            VALUES ('$name_escaped', '$email_escaped', '$password_escaped', '$role_escaped')";
+                            VALUES ('$name_escaped', '$email_escaped', '$password_hashed', '$role_escaped')";
             
             if (mysqli_query($conn, $insert_query)) {
                 $success_message = "Registration successful! Redirecting to login...";

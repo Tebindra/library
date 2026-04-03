@@ -3,13 +3,13 @@ session_start();
 
 // Check login
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
+    header("Location: ../image/login.php");
     exit();
 }
 
 // Check role
 if ($_SESSION['user_role'] != 'admin') {
-    header("Location: ../dashboard.php");
+    header("Location: ../image/dashboard.php");
     exit();
 }
 ?>
