@@ -104,7 +104,7 @@ $bookCount = mysqli_num_rows($result);
         <?php while ($row = mysqli_fetch_assoc($result)) { ?>
             <div class="card">
                 <?php $image = htmlspecialchars($row['image'], ENT_QUOTES, 'UTF-8'); ?>
-                <img src="../images/<?php echo $image; ?>" alt="Book Image">
+                <img src="image/<?php echo $image; ?>" alt="Book Image">
 
                 <p><strong>Title:</strong> <?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></p>
                 <p><strong>Author:</strong> <?php echo htmlspecialchars($row['author'], ENT_QUOTES, 'UTF-8'); ?></p>

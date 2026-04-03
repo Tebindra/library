@@ -36,23 +36,28 @@ $issue_date = date("Y-m-d");
 
 // Insert transaction
 $sql = "INSERT INTO transactions (user_id, book_id, issue_date, status) 
-        VALUES ('$user_id', '$book_id', '$issue_date', 'borrowed')";
-
-$result = mysqli_query($conn, $sql);
+        VALUES (?, ?, ?, 'borrowed')";
+$stmt = mysqli_prepare($conn, $sql);
+mysqli_stmt_bind_param($stmt, "iis", $user_id, $book_id, $issue_date);
+$result = mysqli_stmt_execute($stmt);
 
 if (!$result) {
-    die("Error: " . mysqli_error($conn));
+    die("Error: " . mysqli_stmt_error($stmt));
 }
+mysqli_stmt_close($stmt);
 
 // Update book quantity
 $sql2 = "UPDATE books 
          SET quantity = quantity - 1 
-         WHERE id = '$book_id'";
-
-$result2 = mysqli_query($conn, $sql2);
+         WHERE id = ?";
+$stmt2 = mysqli_prepare($conn, $sql2);
+mysqli_stmt_bind_param($stmt2, "i", $book_id);
+$result2 = mysqli_stmt_execute($stmt2);
 
 if (!$result2) {
-    die("Error updating quantity: " . mysqli_error($conn));
+    die("Error updating quantity: " . mysqli_stmt_error($stmt2));
+}
+mysqli_stmt_close($stmt2);
 }
 
 echo "Your request has been sent to the librarian.<br>";

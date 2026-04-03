@@ -4,17 +4,20 @@ include("../db.php");
 
 // Authentication check
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
+    header("Location: ../image/login.php");
     exit();
 }
 
 if ($_SESSION['role'] !== 'admin') {
-    header("Location: ../dashboard.php");
+    header("Location: ../image/dashboard.php");
     exit();
 }
 
 // Fetch transactions
-$sql = "SELECT * FROM transactions";
+$sql = "SELECT t.*, u.name AS user_name, b.title AS book_title 
+        FROM transactions t 
+        JOIN users u ON t.user_id = u.id 
+        JOIN books b ON t.book_id = b.id";
 $result = mysqli_query($conn, $sql);
 ?>
 
@@ -74,7 +77,11 @@ $result = mysqli_query($conn, $sql);
 
 <div class="admin-navbar">
     <ul>
+        <li><a href="dashboard.php">Dashboard</a></li>
+        <li><a href="add_book.php">Add Book</a></li>
+        <li><a href="view_books.php">View Books</a></li>
         <li><a href="view_transactions.php">View Transactions</a></li>
+        <li><a href="manage_users.php">Manage Users</a></li>
         <li><a href="../logout.php">Logout</a></li>
     </ul>
 </div>
@@ -84,8 +91,8 @@ $result = mysqli_query($conn, $sql);
 <table>
     <thead>
         <tr>
-            <th>User ID</th>
-            <th>Book ID</th>
+            <th>User Name</th>
+            <th>Book Title</th>
             <th>Issue Date</th>
             <th>Return Date</th>
             <th>Status</th>
@@ -97,11 +104,11 @@ $result = mysqli_query($conn, $sql);
 
     <?php while ($row = mysqli_fetch_assoc($result)) { ?>
         <tr>
-            <td><?php echo $row['user_id']; ?></td>
-            <td><?php echo $row['book_id']; ?></td>
-            <td><?php echo $row['issue_date']; ?></td>
-            <td><?php echo $row['return_date']; ?></td>
-            <td><?php echo $row['status']; ?></td>
+            <td><?php echo htmlspecialchars($row['user_name']); ?></td>
+            <td><?php echo htmlspecialchars($row['book_title']); ?></td>
+            <td><?php echo htmlspecialchars($row['issue_date']); ?></td>
+            <td><?php echo htmlspecialchars($row['return_date'] ?? 'Not returned'); ?></td>
+            <td><?php echo htmlspecialchars($row['status']); ?></td>
 
             <td>
                 <a class="update" href="update_transaction.php?id=<?php echo $row['id']; ?>">Update</a>
