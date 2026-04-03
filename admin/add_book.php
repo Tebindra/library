@@ -13,7 +13,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $imageName = basename($_FILES['image']['name']);
     $tempName = $_FILES['image']['tmp_name'];
 
-    $uploadDir = "../image/";
+    $uploadDir = "../images/";
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
     $uploadPath = $uploadDir . $imageName;
 
     $sql = "INSERT INTO books (title, author, isbn, image, quantity) VALUES (?, ?, ?, ?, ?)";

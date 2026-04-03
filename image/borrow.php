@@ -58,7 +58,6 @@ if (!$result2) {
     die("Error updating quantity: " . mysqli_stmt_error($stmt2));
 }
 mysqli_stmt_close($stmt2);
-}
 
 echo "Your request has been sent to the librarian.<br>";
 echo '<a href="index.php">Go Back</a>';
