@@ -95,21 +95,3 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     </div>
 </body>
 </html>
-<!DOCTYPE html>
-<html>
-    <?php 
-    include "heading.php";
-     ?>
-<body >
-    <div class="register">
-        <form action="register.php" method="post">
-            <input type="text" name="name" placeholder="Enter Your Name"><br>
-            <input type="email"name="email" placeholder="Enter Your Email"><br>
-            <input type="password" name="password" placeholder="Enter Your Password"><br>
-            <input type="text" name="role" value="user" hidden><br>
-            <button type="submit">sign up</button>
-        </form>
-    </div>
-
-</body>
-</html>

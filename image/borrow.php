@@ -16,7 +16,7 @@ if (!isset($_SESSION['user_id'])) {
 
 // Check if user is normal user (not admin)
 if ($_SESSION['role'] !== 'user') {
-    header("Location: admin/dashboard.php");
+    header("Location: ../admin/dashboard.php");
     exit();
 }
 

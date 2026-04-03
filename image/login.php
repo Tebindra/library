@@ -1,15 +1,20 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 session_start();
 include "db.php"; // database connection
 
 // Redirect if already logged in
-if (isset($_SESSION['users_id'])) {
-    if ($_SESSION['role'] == 'admin') {
-        header("Location: admin/dashboard.php");
-    } else {
+if (isset($_SESSION['users_id']) || isset($_SESSION['user_id'])) {
+    $role = $_SESSION['role'] ?? $_SESSION['user_role'] ?? '';
+    if ($role === 'admin') {
+        header("Location: ../admin/dashboard.php");
+        exit();
+    } elseif ($role === 'user') {
         header("Location: dashboard.php");
+        exit();
     }
-    exit();
 }
 
 $error_message = '';
@@ -33,12 +38,15 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             
             // Password verification
             if ($row['password'] === $password) {
+                // Normalize session keys for both admin and user auth checks
                 $_SESSION['users_id'] = $row['id'];
+                $_SESSION['user_id'] = $row['id'];
                 $_SESSION['role'] = $row['role'];
+                $_SESSION['user_role'] = $row['role'];
 
                 // Role-based redirect
                 if ($row['role'] == 'admin') {
-                    header("Location: admin/dashboard.php");
+                    header("Location: ../admin/dashboard.php");
                 } else {
                     header("Location: dashboard.php");
                 }
