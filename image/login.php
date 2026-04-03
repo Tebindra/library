@@ -3,7 +3,11 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 session_start();
-include "db.php"; // database connection
+$dbFile = __DIR__ . '/db.php';
+if (!file_exists($dbFile)) {
+    die('Database config file not found');
+}
+include $dbFile; // database connection
 
 // Redirect if already logged in
 if (isset($_SESSION['users_id']) || isset($_SESSION['user_id'])) {

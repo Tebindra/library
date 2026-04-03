@@ -4,7 +4,17 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Include database connection
-include("db.php");
+$dbFile = __DIR__ . '/db.php';
+if (!file_exists($dbFile)) {
+    die('Database config file not found');
+}
+include($dbFile);
+
+// Ensure images dir exists (retry for safe view)
+$imagesDir = __DIR__ . '/../images';
+if (!is_dir($imagesDir)) {
+    mkdir($imagesDir, 0755, true);
+}
 
 // Fetch all books
 $sql = "SELECT * FROM books";
