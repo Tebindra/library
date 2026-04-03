@@ -27,3 +27,20 @@
     background-color: aquamarine;
 }
 
+.admin-add-book {
+    display: flex;
+    justify-content: center;
+    margin-top: 150px;
+}
+
+.admin-add-book input,
+.admin-add-book button {
+    display: block;
+    margin: 8px 0;
+    padding: 8px;
+    width: 250px;
+}
+
+.file {
+    border: none !important;
+}
