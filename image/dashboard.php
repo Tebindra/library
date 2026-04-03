@@ -40,6 +40,7 @@ $user_id = (int) ($_SESSION['users_id'] ?? $_SESSION['user_id']);
             <ul>
                 <li><a href="borrow.php">Borrow Book</a></li>
                 <li><a href="dashboard.php">My Books</a></li>
+                <li><a href="requestcheck.php"><button type="button">Request Updates</button></a></li>
                 <li><a href="logout.php">Logout</a></li>
             </ul>
         </nav>

@@ -111,7 +111,7 @@ $result = mysqli_query($conn, $sql);
             <td><?php echo htmlspecialchars($row['status']); ?></td>
 
             <td>
-                <a class="update" href="update_transaction.php?id=<?php echo $row['id']; ?>">Update</a>
+                <a href="update_transaction.php?id=<?php echo $row['id']; ?>"><button type="button" class="update">Update</button></a>
             </td>
 
             <td>
