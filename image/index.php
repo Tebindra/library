@@ -1,113 +1,90 @@
 <?php
-// Enable error reporting for development/debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// Include database connection
-include("db.php");
-
-// Fetch all books
-$sql = "SELECT * FROM books";
-$result = mysqli_query($conn, $sql);
-
-if (!$result) {
-    die("Query Failed: " . mysqli_error($conn));
-}
-
-$bookCount = mysqli_num_rows($result);
+session_start();
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Library</title>
-
+    <title>Library Home</title>
     <style>
-        * {
+        body {
             margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+            font-family: Arial;
         }
 
         header {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            background-color: gray;
+            background: #333;
+            padding: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        nav {
+            margin-top: 10px;
+        }
+
+        nav a {
+            margin: 0 10px;
+            padding: 8px 12px;
+            text-decoration: none;
+            background: #555;
+            color: white;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background: #777;
+        }
+
+        .container {
             padding: 20px;
             text-align: center;
-            color: white;
-            font-size: 20px;
+        }
+
+        img.logo {
+            width: 120px;
+            cursor: pointer;
         }
 
         footer {
             position: fixed;
             bottom: 0;
             width: 100%;
-            background-color: gray;
-            padding: 10px;
-            text-align: center;
+            background: #333;
             color: white;
-        }
-
-        .section {
-            margin-top: 100px;
-            margin-bottom: 60px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-        }
-
-        .card {
-            width: 200px;
-            border: 1px solid #ccc;
-            padding: 10px;
             text-align: center;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-        }
-
-        .card img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-        }
-
-        .card p {
-            margin: 5px 0;
+            padding: 10px;
         }
     </style>
 </head>
-
 <body>
 
 <header>
-    Library Management System
+    <a href="index.php">
+        <img src="images/logo.png" class="logo" alt="Logo">
+    </a>
+
+    <nav>
+        <?php if (!isset($_SESSION['user_id'])) { ?>
+            <a href="login.php">Login</a>
+            <a href="register.php">Sign Up</a>
+        <?php } else { ?>
+            <a href="dashboard.php">Dashboard</a>
+            <a href="logout.php">Logout</a>
+        <?php } ?>
+    </nav>
 </header>
 
-<section class="section">
+<div class="container">
+    <h2>Welcome to Library System</h2>
+    <p>Browse and borrow books easily.</p>
 
-    <?php if ($bookCount === 0) : ?>
-        <p>No books available right now.</p>
-    <?php else : ?>
-        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
-            <div class="card">
-                <?php $image = htmlspecialchars($row['image'], ENT_QUOTES, 'UTF-8'); ?>
-                <img src="image/<?php echo $image; ?>" alt="Book Image">
+    <a href="books.php">View Books</a>
+</div>
 
-                <p><strong>Title:</strong> <?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></p>
-                <p><strong>Author:</strong> <?php echo htmlspecialchars($row['author'], ENT_QUOTES, 'UTF-8'); ?></p>
-                <p><strong>ISBN:</strong> <?php echo htmlspecialchars($row['isbn'], ENT_QUOTES, 'UTF-8'); ?></p>
-                <p><strong>Quantity:</strong> <?php echo htmlspecialchars($row['quantity'], ENT_QUOTES, 'UTF-8'); ?></p>
-                <a href="borrow.php?book_id=<?php echo (int)$row['id']; ?>">Borrow Book</a>
-            </div>
-        <?php } ?>
-    <?php endif; ?>
-
-</section>
-
-
+<footer>
+    &copy; Library Management System
+</footer>
 
 </body>
 </html>
