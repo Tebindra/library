@@ -1,5 +1,20 @@
 <?php
-session_start();
+// Enable error reporting for development/debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Include database connection
+include("db.php");
+
+// Fetch all books
+$sql = "SELECT * FROM books";
+$result = mysqli_query($conn, $sql);
+
+if (!$result) {
+    die("Query Failed: " . mysqli_error($conn));
+}
+
+$bookCount = mysqli_num_rows($result);
 ?>
 
 <!DOCTYPE html>
