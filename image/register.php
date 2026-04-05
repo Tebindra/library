@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         <form method="POST" action="register.php">
             <div class="form-group">
                 <label for="name">Full Name</label>
-                <input type="text" id="name" name="name" placeholder="John Doe" required>
+                <input type="text" id="name" name="name" placeholder="Enter Your Name" required>
             </div>
 
             <div class="form-group">
