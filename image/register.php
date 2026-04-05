@@ -4,7 +4,7 @@ $dbFile = __DIR__ . '/db.php';
 if (!file_exists($dbFile)) {
     die('Database config file not found');
 }
-include $dbFile; // database connection
+include $dbFile;
 
 // Redirect if already logged in
 if (isset($_SESSION['user_id'])) {
@@ -72,44 +72,84 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
+    <title>Register - Library Management</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <?php include "heading.php"; ?>
-    
-    <div class="register">
-        <h2>Register</h2>
-        
-        <?php if (!empty($error_message)): ?>
-            <p style="color: red; margin-bottom: 15px;"><?php echo htmlspecialchars($error_message); ?></p>
-        <?php endif; ?>
-        
-        <?php if (!empty($success_message)): ?>
-            <p style="color: green; margin-bottom: 15px;"><?php echo htmlspecialchars($success_message); ?></p>
-        <?php endif; ?>
-        
-        <form action="register.php" method="post">
-            <input type="text" name="name" placeholder="Enter your full name" required><br>
-            <input type="email" name="email" placeholder="Enter your email" required><br>
-            <input type="password" name="password" placeholder="Enter password (min 6 chars)" required><br>
-            <input type="password" name="confirm_password" placeholder="Confirm password" required><br>
-            
-            <label for="role">Select Role:</label>
-            <select name="role" id="role" required>
-                <option value="user" selected>User</option>
-                <option value="admin">Admin</option>
-            </select><br>
-            
-            <button type="submit">Register</button>
-        </form>
-        
-        <p style="margin-top: 15px;">Already have an account? <a href="login.php">Login here</a></p>
+
+<header>
+    <div class="header-content">
+        <a class="library-title" href="index.php">
+            📚 Library System
+        </a>
+        <nav>
+            <a href="index.php">Home</a>
+            <a href="login.php">Sign In</a>
+        </nav>
     </div>
+</header>
+
+<div class="auth-container">
+    <div class="auth-form">
+        <h2>Create Account</h2>
+
+        <?php if (!empty($error_message)): ?>
+            <div class="error-message"><?php echo htmlspecialchars($error_message); ?></div>
+        <?php endif; ?>
+
+        <?php if (!empty($success_message)): ?>
+            <div class="success-message"><?php echo htmlspecialchars($success_message); ?></div>
+        <?php endif; ?>
+
+        <form method="POST" action="register.php">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="your@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Minimum 6 characters" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Account Type</label>
+                <select id="role" name="role" required>
+                    <option value="user" selected>Regular User</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button type="submit">Register</button>
+            </div>
+        </form>
+
+        <div class="link">
+            Already have an account? <a href="login.php">Sign in here</a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Library Management System</p>
+</footer>
+
 </body>
 </html>

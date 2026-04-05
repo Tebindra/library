@@ -7,7 +7,7 @@ $dbFile = __DIR__ . '/db.php';
 if (!file_exists($dbFile)) {
     die('Database config file not found');
 }
-include $dbFile; // database connection
+include $dbFile;
 
 // Redirect if already logged in
 if (isset($_SESSION['user_id'])) {
@@ -68,31 +68,62 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Login - Library Management</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <?php include "heading.php"; ?>
-    
-    <div class="register">
-        <h2>Login</h2>
-        
-        <?php if (!empty($error_message)): ?>
-            <p style="color: red; margin-bottom: 15px;"><?php echo htmlspecialchars($error_message); ?></p>
-        <?php endif; ?>
-        
-        <form action="login.php" method="post">
-            <input type="email" name="email" placeholder="Enter Your Email" required><br>
-            <input type="password" name="password" placeholder="Enter Your Password" required><br>
-            <button type="submit">Login</button>
-        </form>
-        
-        <p style="margin-top: 15px;">Don't have an account? <a href="register.php">Register here</a></p>
+
+<header>
+    <div class="header-content">
+        <a class="library-title" href="index.php">
+            📚 Library System
+        </a>
+        <nav>
+            <a href="index.php">Home</a>
+            <a href="register.php">Create Account</a>
+        </nav>
     </div>
+</header>
+
+<div class="auth-container">
+    <div class="auth-form">
+        <h2>Login</h2>
+
+        <?php if (!empty($error_message)): ?>
+            <div class="error-message"><?php echo htmlspecialchars($error_message); ?></div>
+        <?php endif; ?>
+
+        <form method="POST" action="login.php">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="your@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+
+            <div class="form-group">
+                <button type="submit">Login</button>
+            </div>
+        </form>
+
+        <div class="link">
+            Don't have an account? <a href="register.php">Register here</a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Library Management System</p>
+</footer>
+
 </body>
 </html>
