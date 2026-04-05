@@ -7,7 +7,7 @@ if (!file_exists($dbFile)) {
 include $dbFile; // database connection
 
 // Redirect if already logged in
-if (isset($_SESSION['users_id'])) {
+if (isset($_SESSION['user_id'])) {
     header("Location: dashboard.php");
     exit();
 }
@@ -32,27 +32,41 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     } elseif ($password !== $confirm_password) {
         $error_message = "Passwords do not match!";
     } else {
-        // Check if email already exists
-        $email_escaped = mysqli_real_escape_string($conn, $email);
-        $check_query = "SELECT id FROM users WHERE email = '$email_escaped'";
-        $check_result = mysqli_query($conn, $check_query);
-
-        if ($check_result && mysqli_num_rows($check_result) > 0) {
-            $error_message = "Email already registered!";
+        // Check if email already exists using prepared statement
+        $check_query = "SELECT id FROM users WHERE email = ?";
+        $check_stmt = mysqli_prepare($conn, $check_query);
+        if (!$check_stmt) {
+            $error_message = "Database error. Please try again.";
         } else {
-            // Insert new user with SQL injection prevention
-            $name_escaped = mysqli_real_escape_string($conn, $name);
-            $password_hashed = password_hash($password, PASSWORD_DEFAULT);
-            $role_escaped = mysqli_real_escape_string($conn, $role);
-
-            $insert_query = "INSERT INTO users (name, email, password, role) 
-                            VALUES ('$name_escaped', '$email_escaped', '$password_hashed', '$role_escaped')";
+            mysqli_stmt_bind_param($check_stmt, "s", $email);
+            mysqli_stmt_execute($check_stmt);
+            mysqli_stmt_store_result($check_stmt);
             
-            if (mysqli_query($conn, $insert_query)) {
-                $success_message = "Registration successful! Redirecting to login...";
-                header("refresh:2; url=login.php");
+            if (mysqli_stmt_num_rows($check_stmt) > 0) {
+                mysqli_stmt_close($check_stmt);
+                $error_message = "Email already registered!";
             } else {
-                $error_message = "Database error: " . mysqli_error($conn);
+                mysqli_stmt_close($check_stmt);
+                
+                // Insert new user with prepared statement
+                $password_hashed = password_hash($password, PASSWORD_DEFAULT);
+                $insert_query = "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)";
+                $insert_stmt = mysqli_prepare($conn, $insert_query);
+                
+                if (!$insert_stmt) {
+                    $error_message = "Database error. Please try again.";
+                } else {
+                    mysqli_stmt_bind_param($insert_stmt, "ssss", $name, $email, $password_hashed, $role);
+                    
+                    if (mysqli_stmt_execute($insert_stmt)) {
+                        mysqli_stmt_close($insert_stmt);
+                        $success_message = "Registration successful! Redirecting to login...";
+                        header("refresh:2; url=login.php");
+                    } else {
+                        $error_message = "Database error: " . mysqli_stmt_error($insert_stmt);
+                        mysqli_stmt_close($insert_stmt);
+                    }
+                }
             }
         }
     }

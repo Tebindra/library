@@ -19,33 +19,20 @@ $sql = "SELECT t.*, u.name AS user_name, b.title AS book_title
         JOIN users u ON t.user_id = u.id 
         JOIN books b ON t.book_id = b.id";
 $result = mysqli_query($conn, $sql);
+
+if (!$result) {
+    die("Query Failed: " . mysqli_error($conn));
+}
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Transactions</title>
+    <link rel="stylesheet" href="../image/style.css">
     <style>
-        .admin-navbar {
-            width: 200px;
-            background: green;
-            padding: 20px;
-        }
-
-        .admin-navbar ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .admin-navbar ul li {
-            margin: 10px 0;
-        }
-
-        .admin-navbar ul li a {
-            color: white;
-            text-decoration: none;
-        }
-
         table {
             width: 100%;
             border-collapse: collapse;
@@ -58,11 +45,25 @@ $result = mysqli_query($conn, $sql);
             text-align: center;
         }
 
+        th {
+            background-color: #f8f9fa;
+        }
+
+        td {
+            background-color: #fff;
+        }
+
         .update {
             background: green;
             color: white;
             padding: 5px 10px;
             text-decoration: none;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .update:hover {
+            background: darkgreen;
         }
 
         .delete {
@@ -70,58 +71,78 @@ $result = mysqli_query($conn, $sql);
             color: white;
             padding: 5px 10px;
             text-decoration: none;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .delete:hover {
+            background: darkred;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
         }
     </style>
 </head>
 <body>
+    <?php include "../image/heading.php"; ?>
 
-<div class="admin-navbar">
-    <ul>
-        <li><a href="dashboard.php">Dashboard</a></li>
-        <li><a href="add_book.php">Add Book</a></li>
-        <li><a href="view_books.php">View Books</a></li>
-        <li><a href="view_transactions.php">View Transactions</a></li>
-        <li><a href="manage_users.php">Manage Users</a></li>
-        <li><a href="../logout.php">Logout</a></li>
-    </ul>
-</div>
+    <div class="dashboard-container">
+        <h2>Transactions</h2>
 
-<h2>Transactions</h2>
+        <?php if (isset($_GET['success'])): ?>
+            <div class="message success"><?php echo htmlspecialchars($_GET['success']); ?></div>
+        <?php endif; ?>
 
-<table>
-    <thead>
-        <tr>
-            <th>User Name</th>
-            <th>Book Title</th>
-            <th>Issue Date</th>
-            <th>Return Date</th>
-            <th>Status</th>
-            <th>Update</th>
-            <th>Delete</th>
-        </tr>
-    </thead>
-    <tbody>
+        <?php if (isset($_GET['error'])): ?>
+            <div class="message error"><?php echo htmlspecialchars($_GET['error']); ?></div>
+        <?php endif; ?>
 
-    <?php while ($row = mysqli_fetch_assoc($result)) { ?>
-        <tr>
-            <td><?php echo htmlspecialchars($row['user_name']); ?></td>
-            <td><?php echo htmlspecialchars($row['book_title']); ?></td>
-            <td><?php echo htmlspecialchars($row['issue_date']); ?></td>
-            <td><?php echo htmlspecialchars($row['return_date'] ?? 'Not returned'); ?></td>
-            <td><?php echo htmlspecialchars($row['status']); ?></td>
-
-            <td>
-                <a href="update_transaction.php?id=<?php echo $row['id']; ?>"><button type="button" class="update">Update</button></a>
-            </td>
-
-            <td>
-                <a class="delete" href="delete_transaction.php?id=<?php echo $row['id']; ?>">Delete</a>
-            </td>
-        </tr>
-    <?php } ?>
-
-    </tbody>
-</table>
+        <table>
+            <thead>
+                <tr>
+                    <th>User Name</th>
+                    <th>Book Title</th>
+                    <th>Issue Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+                    <tr>
+                        <td><?php echo htmlspecialchars($row['user_name']); ?></td>
+                        <td><?php echo htmlspecialchars($row['book_title']); ?></td>
+                        <td><?php echo htmlspecialchars($row['issue_date']); ?></td>
+                        <td><?php echo htmlspecialchars($row['return_date'] ?? 'Not returned'); ?></td>
+                        <td><?php echo htmlspecialchars($row['status']); ?></td>
+                        <td>
+                            <a href="update_transaction.php?id=<?php echo $row['id']; ?>" class="update">Update</a>
+                        </td>
+                        <td>
+                            <a href="delete_transaction.php?id=<?php echo $row['id']; ?>" class="delete" onclick="return confirm('Are you sure?');">Delete</a>
+                        </td>
+                    </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
 
 </body>
 </html>

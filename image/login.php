@@ -10,8 +10,8 @@ if (!file_exists($dbFile)) {
 include $dbFile; // database connection
 
 // Redirect if already logged in
-if (isset($_SESSION['users_id']) || isset($_SESSION['user_id'])) {
-    $role = $_SESSION['role'] ?? $_SESSION['user_role'] ?? '';
+if (isset($_SESSION['user_id'])) {
+    $role = $_SESSION['role'] ?? '';
     if ($role === 'admin') {
         header("Location: ../admin/dashboard.php");
         exit();
@@ -31,35 +31,39 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     if (empty($email) || empty($password)) {
         $error_message = "Email and password are required!";
     } else {
-        // SQL injection prevention
-        $email = mysqli_real_escape_string($conn, $email);
-        
-        $query = "SELECT * FROM users WHERE email = '$email'";
-        $result = mysqli_query($conn, $query);
+        // Use prepared statement for SQL injection prevention
+        $query = "SELECT * FROM users WHERE email = ?";
+        $stmt = mysqli_prepare($conn, $query);
+        if (!$stmt) {
+            $error_message = "Database error. Please try again.";
+        } else {
+            mysqli_stmt_bind_param($stmt, "s", $email);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
 
-        if ($result && mysqli_num_rows($result) > 0) {
-            $row = mysqli_fetch_assoc($result);
-            
-            // Password verification
-            if (password_verify($password, $row['password'])) {
-                // Normalize session keys for both admin and user auth checks
-                $_SESSION['users_id'] = $row['id'];
-                $_SESSION['user_id'] = $row['id'];
-                $_SESSION['role'] = $row['role'];
-                $_SESSION['user_role'] = $row['role'];
+            if ($result && mysqli_num_rows($result) > 0) {
+                $row = mysqli_fetch_assoc($result);
+                
+                // Password verification
+                if (password_verify($password, $row['password'])) {
+                    // Set session variables
+                    $_SESSION['user_id'] = $row['id'];
+                    $_SESSION['role'] = $row['role'];
 
-                // Role-based redirect
-                if ($row['role'] == 'admin') {
-                    header("Location: ../admin/dashboard.php");
+                    // Role-based redirect
+                    if ($row['role'] == 'admin') {
+                        header("Location: ../admin/dashboard.php");
+                    } else {
+                        header("Location: dashboard.php");
+                    }
+                    exit();
                 } else {
-                    header("Location: dashboard.php");
+                    $error_message = "Invalid email or password!";
                 }
-                exit();
             } else {
                 $error_message = "Invalid email or password!";
             }
-        } else {
-            $error_message = "Invalid email or password!";
+            mysqli_stmt_close($stmt);
         }
     }
 }

@@ -8,12 +8,36 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 // Check role
-if ($_SESSION['user_role'] != 'admin') {
+if ($_SESSION['role'] != 'admin') {
     header("Location: ../image/dashboard.php");
     exit();
 }
 ?>
 
-<h2>You are ADMIN</h2>
-
-<a href="../logout.php">Logout</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="../image/style.css">
+</head>
+<body>
+    <?php include "../image/heading.php"; ?>
+    
+    <div class="dashboard-container">
+        <h2>Welcome to Admin Dashboard</h2>
+        <p>You are logged in as an <strong>ADMIN</strong></p>
+        
+        <nav>
+            <ul>
+                <li><a href="add_book.php">Add Book</a></li>
+                <li><a href="view_books.php">View Books</a></li>
+                <li><a href="manage_users.php">Manage Users</a></li>
+                <li><a href="view_transactions.php">View Transactions</a></li>
+                <li><a href="../image/logout.php">Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+</body>
+</html>
